@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusPro | Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+    --green: #087f5b;
+    --dark: #123b32;
+    --sage: #e5f2eb;
+    --gold: #e6b84b;
+    --bg: #f5f8f6;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); font-family: 'Segoe UI', sans-serif; color:#243b35; }
+.sidebar {
+    width:250px; position:fixed; top:0; left:0; height:100vh;
+    background:linear-gradient(180deg,#123b32,#092a25);
+    padding:28px 18px; color:white; z-index:10;
+}
+.brand { font-size:23px; font-weight:800; margin-bottom:40px; }
+.brand span { color:var(--gold); }
+.menu-label { color:#9bb8ad; font-size:11px; letter-spacing:2px; margin:25px 12px 12px; }
+.sidebar a {
+    display:block; color:#d7e8e0; text-decoration:none; padding:13px 14px;
+    border-radius:10px; margin:5px 0; transition:.2s;
+}
+.sidebar a:hover, .sidebar a.active { background:#ffffff20; color:white; }
+.sidebar i { margin-right:12px; }
+.main { margin-left:250px; padding:30px 35px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
+.topbar h2 { font-weight:800; margin:0; }
+.profile { background:white; padding:10px 16px; border-radius:30px; box-shadow:0 3px 15px #173e3210; }
+.welcome {
+    background:linear-gradient(110deg,#087f5b,#1caa7d);
+    border-radius:20px; color:white; padding:30px; margin-bottom:27px;
+    position:relative; overflow:hidden;
+}
+.welcome h3 { font-weight:800; font-size:27px; }
+.welcome p { margin:8px 0 0; color:#e0f4e9; }
+.welcome i { position:absolute; right:35px; top:15px; font-size:100px; opacity:.15; }
+.stat-card {
+    background:white; border-radius:17px; padding:22px;
+    box-shadow:0 5px 22px #173e320b; height:100%;
+    border:1px solid #edf2ee;
+}
+.stat-icon { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; font-size:23px; margin-bottom:17px; }
+.stat-card h3 { font-weight:800; font-size:28px; margin:0; }
+.stat-card p { color:#82938b; margin:5px 0 0; font-size:14px; }
+.green { background:#e1f5e9; color:#087f5b; }
+.gold { background:#fff4d9; color:#bd8b16; }
+.blue { background:#e5efff; color:#3973c8; }
+.pink { background:#ffe8ed; color:#d65d7c; }
+.panel { background:white; padding:24px; border-radius:17px; box-shadow:0 5px 22px #173e320b; height:100%; }
+.panel h5 { font-weight:750; margin-bottom:20px; }
+.quick-link {
+    display:flex; align-items:center; gap:14px; padding:15px;
+    text-decoration:none; color:#243b35; border:1px solid #edf2ee;
+    border-radius:12px; margin-bottom:12px; transition:.2s;
+}
+.quick-link:hover { background:#f0f8f3; transform:translateY(-2px); }
+.quick-link i { font-size:23px; color:var(--green); }
+.quick-link small { display:block; color:#87978f; }
+@media(max-width:850px) {
+    .sidebar { width:75px; padding:20px 10px; }
+    .brand { font-size:0; }
+    .brand span { font-size:20px; }
+    .sidebar a { text-align:center; font-size:0; }
+    .sidebar i { font-size:21px; margin:0; }
+    .menu-label { display:none; }
+    .main { margin-left:75px; padding:20px 15px; }
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="brand">Campus<span>Pro.</span></div>
+    <div class="menu-label">MAIN MENU</div>
+    <a href="/" class="active"><i class="bi bi-grid-fill"></i>Dashboard</a>
+    <a href="/students/"><i class="bi bi-people-fill"></i>Students</a>
+    <a href="/attendance/"><i class="bi bi-calendar-check-fill"></i>Attendance</a>
+    <a href="/fees/"><i class="bi bi-wallet-fill"></i>Fee Management</a>
+    <div class="menu-label">SYSTEM</div>
+    <a href="/admin/"><i class="bi bi-gear-fill"></i>Admin Panel</a>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div>
+            <h2>Dashboard</h2>
+            <p class="text-secondary mb-0">College Management Overview</p>
+        </div>
+        <div class="profile"><i class="bi bi-person-circle me-2"></i>Administrator</div>
+    </div>
+
+    <section class="welcome">
+        <h3>Welcome to CampusPro! 👋</h3>
+        <p>Manage your students, attendance and fees all in one place.</p>
+        <i class="bi bi-mortarboard-fill"></i>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+                <h3>{{ students }}</h3><p>Total Students</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-calendar-check"></i></div>
+                <h3>{{ attendance_total }}</h3><p>Attendance Records</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="bi bi-check-circle-fill"></i></div>
+                <h3>{{ present }}</h3><p>Present Records</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon pink"><i class="bi bi-x-circle-fill"></i></div>
+                <h3>{{ absent }}</h3><p>Absent Records</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-cash-stack"></i></div>
+                <h3>₹{{ total_fees|floatformat:2 }}</h3><p>Total Fees</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-wallet2"></i></div>
+                <h3>₹{{ collected|floatformat:2 }}</h3><p>Fees Collected</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="bi bi-hourglass-split"></i></div>
+                <h3>₹{{ pending|floatformat:2 }}</h3><p>Pending Fees</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel">
+                <h5>Attendance Overview</h5>
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel">
+                <h5>Quick Actions</h5>
+                <a class="quick-link" href="/students/">
+                    <i class="bi bi-person-lines-fill"></i>
+                    <div><strong>Student Records</strong><small>View and manage students</small></div>
+                </a>
+                <a class="quick-link" href="/attendance/add/">
+                    <i class="bi bi-calendar-plus"></i>
+                    <div><strong>Mark Attendance</strong><small>Record daily attendance</small></div>
+                </a>
+                <a class="quick-link" href="/fees/add/">
+                    <i class="bi bi-credit-card"></i>
+                    <div><strong>Add Fee Record</strong><small>Record student payments</small></div>
+                </a>
+            </div>
+        </div>
+    </div>
+    <p class="text-center text-secondary mt-5">© 2026 CampusPro. College Management System.</p>
+</main>
+
+<script>
+new Chart(document.getElementById('attendanceChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Present', 'Absent', 'Late'],
+        datasets: [{
+            data: [{{ present }}, {{ absent }}, {{ attendance_total }} - {{ present }} - {{ absent }}],
+            backgroundColor: ['#087f5b', '#e87991', '#e6b84b'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+</body>
+</html>
